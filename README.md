@@ -31,11 +31,21 @@ Early-stage prototype. Not a medical device, and not intended for real patient d
 
 ## Tech stack
 
-[Add here, e.g. HTML / CSS / JavaScript]
+- Single-file web app: plain HTML, CSS and JavaScript (no framework, no build step)
+- Charts drawn as inline SVG
+- Data stored locally in the browser (`localStorage`), no backend
+- Responsive, supports light and dark mode
+- UI language: German
 
 ## Getting started
 
-[Add here how to run it locally, e.g. open index.html in a browser]
+1. Download `index.html`
+2. Open it in any modern browser (or host it on any static host, e.g. Netlify, GitHub Pages)
+3. Explore with the demo account: username `Anna`, password `Physio2026`, or create your own account
+
+## Privacy and limitations
+
+All data stays in the browser of the device and is never sent to a server. Accounts and login are client-side only and are meant for demonstration, not for real patient data.
 
 ## Contributing
 
