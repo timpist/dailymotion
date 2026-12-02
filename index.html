@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DailyMotion</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--sub:#6e6e73;--line:#e5e5ea;--blue:#0071e3;--g:#34c759;--y:#ffcc00;--r:#ff3b30;--seg:#e8e8ed;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#98989d;--line:#2c2c2e;--blue:#2997ff;--seg:#1c1c1e}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#98989d;--line:#2c2c2e;--blue:#2997ff;--seg:#1c1c1e}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:560px;margin:0 auto;padding:20px 20px 60px}
+h1{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:12px 0 4px;font-weight:700}
+.sub{color:var(--sub);margin:0 0 20px}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.seg{display:flex;background:var(--seg);border-radius:10px;padding:2px;margin:0 0 24px}
+.seg button{flex:1;border:0;background:none;color:var(--text);font:inherit;font-size:14px;font-weight:500;padding:7px 4px;border-radius:8px;cursor:pointer}
+.seg button[aria-selected="true"]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.card{background:var(--card);border-radius:18px;padding:20px;margin:0 0 16px}
+.card h2{font-size:19px;margin:0 0 12px;font-weight:600;letter-spacing:-.01em}
+input[type=text],input[type=password]{width:100%;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--text);font:inherit;font-size:16px;padding:12px;margin:0 0 10px}
+.faces{display:flex;gap:8px;margin:0 0 10px}
+.face{flex:1;border:2px solid transparent;background:var(--bg);border-radius:14px;padding:8px 4px;color:var(--text);font:inherit;font-size:13px;cursor:pointer;text-align:center}
+.face i{display:block;width:34px;height:34px;border-radius:50%;margin:0 auto 4px;font-style:normal;font-size:19px;line-height:34px}
+.face[data-v=g] i,.dot.g{background:var(--g)}.face[data-v=y] i,.dot.y{background:var(--y)}.face[data-v=r] i,.dot.r{background:var(--r)}
+.face[aria-pressed="true"]{border-color:var(--blue)}
+.primary{width:100%;border:0;background:var(--blue);color:#fff;font:inherit;font-weight:600;padding:13px;border-radius:14px;cursor:pointer}
+.ghost{border:0;background:none;color:var(--blue);font:inherit;cursor:pointer;padding:6px 0}
+.hint{color:var(--sub);font-size:14px;margin:8px 0 0;min-height:20px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.item .n{flex:1;min-width:0;overflow-wrap:anywhere}
+.item .x{border:0;background:none;color:var(--sub);font-size:20px;cursor:pointer;padding:0 4px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none}
+.val{font-weight:700;font-variant-numeric:tabular-nums}
+.sl{display:flex;align-items:center;gap:12px;margin:0 0 4px}
+.sl input{flex:1;accent-color:var(--blue)}
+.sl b{width:56px;text-align:right;font-size:22px;font-variant-numeric:tabular-nums}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-bottom:12px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.nav b{font-size:19px;font-weight:600}
+.nav button{border:0;background:none;color:var(--blue);font-size:24px;cursor:pointer;padding:4px 12px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid .wd{font-size:12px;color:var(--sub);padding:4px 0}
+.day{aspect-ratio:1;border:0;background:none;color:var(--text);font:inherit;font-size:15px;border-radius:50%;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.day:disabled{color:var(--sub);opacity:.4;cursor:default}
+.day.today{color:var(--blue);font-weight:700}
+.day.sel{background:var(--seg)}
+.day .ck{width:16px;height:16px;border-radius:50%;background:var(--g);color:#fff;font-size:11px;line-height:16px;font-weight:700;margin-top:1px}
+.day .ck:empty{display:none}
+.rng{display:flex;gap:8px;margin-bottom:16px}
+.rng button{border:0;background:var(--card);color:var(--text);font:inherit;font-size:14px;padding:6px 14px;border-radius:99px;cursor:pointer}
+.rng button[aria-pressed="true"]{background:var(--blue);color:#fff}
+svg text{fill:var(--sub);font-size:11px;font-family:inherit}
+.empty{text-align:center;color:var(--sub);padding:30px 0}
+h3{font-size:15px;margin:14px 0 2px;color:var(--sub);font-weight:600}
+#cover{min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(160deg,#ff453a 0%,#d70015 55%,#6e000f 100%)}
+#cover .hero{position:relative;flex:1;min-height:420px;color:#fff;max-width:520px;width:100%;margin:0 auto;padding:48px 28px 28px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+#spine{position:absolute;right:-10px;top:24px;height:calc(100% - 150px);min-height:240px;width:auto}
+#cover .ht{position:relative}
+#cover h1{font-size:48px;color:#fff;margin:0 0 10px}
+#cover .ht p{margin:0;max-width:320px;color:rgba(255,255,255,.88);font-size:16px}
+#cover .panel{background:var(--card);border-radius:28px 28px 0 0;padding:28px 24px calc(28px + env(safe-area-inset-bottom,0px));max-width:520px;width:100%;margin:0 auto}
+#cover .primary{background:#ff3b30}
+.logo{--lb:#fff;--lf:#ff3b30;width:60px;height:60px;border-radius:16px;margin-bottom:16px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.logo svg{display:block;width:100%;height:100%}
+.brand{display:flex;gap:12px;align-items:center}
+.brand .logo{--lb:#ff3b30;--lf:#fff;width:44px;height:44px;border-radius:12px;margin:0;box-shadow:none}
+.brand h1{margin:0}
+#qrbox{text-align:center;margin-top:12px}
+#qrbox svg{width:200px;height:200px;background:#fff;padding:10px;border-radius:16px;border:1px solid var(--line)}
+.doc p{margin:0 0 10px;font-size:16px}
+.doc .lead{color:var(--sub)}
+.doc svg.br{width:100%;height:auto;display:block;margin:4px 0 14px}
+.leg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 0}
+.leg div{border-radius:12px;padding:10px;font-size:14px;line-height:1.35}
+.leg b{display:block;font-size:15px}
+.leg .lg{background:rgba(52,199,89,.16)}.leg .lg b{color:#248a3d}
+.leg .ly{background:rgba(255,204,0,.2)}.leg .ly b{color:#a67c00}
+.leg .lr{background:rgba(255,59,48,.14)}.leg .lr b{color:#d70015}
+svg .bl{fill:var(--text);font-size:15px;font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:0;background:var(--bg);color:var(--text);font:inherit;font-size:15px;padding:8px 16px;border-radius:99px;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="cover">
+<div class="hero"><svg id="spine" viewBox="0 0 200 340" aria-hidden="true"></svg><div class="ht"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" style="fill:var(--lb)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--lf)"><path d="M10 25h9M7 32h12M10 39h9" stroke-width="4" opacity=".7"/><path d="M27 17h9a15 15 0 0 1 0 30h-9z" stroke-width="5.5"/></g><circle cx="51" cy="14" r="4.5" fill="#34c759"/></svg></div><h1>DailyMotion</h1><p>Halte jeden Tag fest, was du gemacht hast, wie sich dein Körper danach angefühlt hat und welche Symptome wie stark waren. So erkennst du Fortschritte und kannst sie mit deiner Physiotherapie besprechen.</p></div></div>
+<div class="panel">
+<input type="text" id="un" placeholder="Name" autocomplete="username">
+<input type="password" id="pw" placeholder="Passwort" autocomplete="current-password">
+<button class="primary" id="login">Einloggen</button>
+<p class="hint" id="lhint">Neu hier? Mit dem ersten Einloggen legst du dein Profil an. Deine Daten bleiben auf diesem Gerät.</p>
+<div class="chips" id="chips"></div>
+<button class="ghost" id="qrb" style="margin-top:12px">QR-Code zum Öffnen anzeigen</button>
+<div id="qrbox" hidden><svg viewBox="-4 -4 41 41" role="img" aria-label="QR-Code zu DailyMotion"><path d="M0 0h7v1h-7zM9 0h1v1h-1zM12 0h1v1h-1zM14 0h1v1h-1zM16 0h1v1h-1zM18 0h3v1h-3zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM15 1h1v1h-1zM18 1h1v1h-1zM21 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM20 2h3v1h-3zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h3v1h-3zM12 3h1v1h-1zM15 3h1v1h-1zM18 3h1v1h-1zM22 3h1v1h-1zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM14 4h4v1h-4zM20 4h4v1h-4zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h3v1h-3zM18 5h2v1h-2zM21 5h2v1h-2zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h5v1h-5zM14 7h1v1h-1zM16 7h1v1h-1zM19 7h4v1h-4zM24 7h1v1h-1zM0 8h1v1h-1zM2 8h5v1h-5zM10 8h1v1h-1zM14 8h1v1h-1zM16 8h2v1h-2zM19 8h2v1h-2zM23 8h2v1h-2zM26 8h5v1h-5zM0 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM13 9h2v1h-2zM16 9h5v1h-5zM23 9h1v1h-1zM26 9h2v1h-2zM29 9h2v1h-2zM4 10h4v1h-4zM9 10h1v1h-1zM11 10h1v1h-1zM13 10h3v1h-3zM17 10h1v1h-1zM21 10h1v1h-1zM25 10h2v1h-2zM28 10h1v1h-1zM30 10h2v1h-2zM0 11h3v1h-3zM5 11h1v1h-1zM7 11h2v1h-2zM10 11h1v1h-1zM12 11h2v1h-2zM17 11h3v1h-3zM21 11h1v1h-1zM26 11h1v1h-1zM28 11h5v1h-5zM0 12h1v1h-1zM3 12h1v1h-1zM6 12h1v1h-1zM8 12h5v1h-5zM14 12h3v1h-3zM20 12h3v1h-3zM25 12h1v1h-1zM27 12h3v1h-3zM32 12h1v1h-1zM1 13h1v1h-1zM3 13h2v1h-2zM9 13h1v1h-1zM15 13h1v1h-1zM18 13h1v1h-1zM23 13h1v1h-1zM26 13h1v1h-1zM31 13h2v1h-2zM3 14h2v1h-2zM6 14h1v1h-1zM9 14h1v1h-1zM11 14h7v1h-7zM20 14h1v1h-1zM22 14h1v1h-1zM24 14h3v1h-3zM29 14h1v1h-1zM31 14h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM10 15h6v1h-6zM18 15h1v1h-1zM21 15h1v1h-1zM23 15h8v1h-8zM2 16h1v1h-1zM5 16h2v1h-2zM9 16h2v1h-2zM14 16h2v1h-2zM17 16h1v1h-1zM20 16h1v1h-1zM22 16h2v1h-2zM25 16h1v1h-1zM27 16h4v1h-4zM32 16h1v1h-1zM1 17h1v1h-1zM7 17h3v1h-3zM11 17h1v1h-1zM14 17h3v1h-3zM18 17h3v1h-3zM23 17h1v1h-1zM26 17h2v1h-2zM29 17h2v1h-2zM1 18h1v1h-1zM3 18h1v1h-1zM6 18h1v1h-1zM11 18h1v1h-1zM14 18h3v1h-3zM18 18h1v1h-1zM20 18h1v1h-1zM25 18h4v1h-4zM30 18h2v1h-2zM3 19h3v1h-3zM9 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM21 19h2v1h-2zM24 19h1v1h-1zM26 19h6v1h-6zM4 20h1v1h-1zM6 20h3v1h-3zM10 20h1v1h-1zM12 20h2v1h-2zM18 20h1v1h-1zM21 20h2v1h-2zM24 20h2v1h-2zM28 20h2v1h-2zM32 20h1v1h-1zM0 21h1v1h-1zM3 21h1v1h-1zM5 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM15 21h2v1h-2zM20 21h2v1h-2zM23 21h1v1h-1zM27 21h1v1h-1zM29 21h2v1h-2zM32 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM5 22h2v1h-2zM9 22h1v1h-1zM12 22h2v1h-2zM18 22h2v1h-2zM21 22h1v1h-1zM24 22h1v1h-1zM28 22h1v1h-1zM30 22h2v1h-2zM0 23h1v1h-1zM3 23h1v1h-1zM5 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM13 23h2v1h-2zM16 23h1v1h-1zM19 23h13v1h-13zM0 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM11 24h1v1h-1zM13 24h2v1h-2zM17 24h1v1h-1zM19 24h1v1h-1zM22 24h1v1h-1zM24 24h6v1h-6zM8 25h3v1h-3zM12 25h3v1h-3zM17 25h5v1h-5zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM32 25h1v1h-1zM0 26h7v1h-7zM9 26h1v1h-1zM11 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM20 26h1v1h-1zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h2v1h-2zM11 27h3v1h-3zM15 27h7v1h-7zM23 27h2v1h-2zM28 27h5v1h-5zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h2v1h-2zM11 28h1v1h-1zM13 28h4v1h-4zM19 28h1v1h-1zM22 28h1v1h-1zM24 28h6v1h-6zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h2v1h-2zM11 29h3v1h-3zM15 29h1v1h-1zM18 29h1v1h-1zM22 29h1v1h-1zM24 29h2v1h-2zM28 29h1v1h-1zM30 29h3v1h-3zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM15 30h4v1h-4zM21 30h1v1h-1zM23 30h1v1h-1zM26 30h2v1h-2zM29 30h2v1h-2zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h3v1h-3zM15 31h1v1h-1zM21 31h2v1h-2zM24 31h3v1h-3zM28 31h3v1h-3zM0 32h7v1h-7zM8 32h2v1h-2zM12 32h1v1h-1zM14 32h4v1h-4zM23 32h3v1h-3zM27 32h1v1h-1zM31 32h1v1h-1z" fill="#1d1d1f"/></svg><p class="hint">Mit der Handykamera scannen, um DailyMotion zu öffnen.</p></div>
+</div>
+</div>
+
+<main id="app" hidden>
+<div class="top"><div class="brand"><span class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" style="fill:var(--lb)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--lf)"><path d="M10 25h9M7 32h12M10 39h9" stroke-width="4" opacity=".7"/><path d="M27 17h9a15 15 0 0 1 0 30h-9z" stroke-width="5.5"/></g><circle cx="51" cy="14" r="4.5" fill="#34c759"/></svg></span><div><h1>DailyMotion</h1><p class="sub" id="hello"></p></div></div><button class="ghost" id="logout">Ausloggen</button></div>
+<div class="seg" role="tablist">
+<button role="tab" data-t="eintrag" aria-selected="true">Heute</button>
+<button role="tab" data-t="kalender" aria-selected="false">Kalender</button>
+<button role="tab" data-t="verlauf" aria-selected="false">Verlauf</button>
+<button role="tab" data-t="anleitung" aria-selected="false">Anleitung</button>
+</div>
+
+<section id="eintrag">
+<p class="sub" id="dlabel" style="margin-top:-8px"></p>
+<div class="card"><h2>Welche Aktivitäten hast du heute gemacht?</h2>
+<input type="text" id="an" placeholder="z. B. 30 Minuten Spazieren">
+<p class="sub" style="margin:0 0 6px;font-size:14px">Wie waren die Beschwerden nach der Belastung im Vergleich zu davor?</p>
+<div class="faces">
+<button class="face" data-v="g" aria-pressed="false"><i>🙂</i>Besser</button>
+<button class="face" data-v="y" aria-pressed="false"><i>😐</i>Gleich</button>
+<button class="face" data-v="r" aria-pressed="false"><i>😣</i>Schlechter</button>
+</div>
+<button class="primary" id="addA">Aktivität hinzufügen</button>
+<p class="hint" id="ah"></p>
+<div id="alist"></div></div>
+
+<div class="card"><h2>Welche Symptome hattest du heute?</h2>
+<input type="text" id="sn" list="sdl" placeholder="z. B. Schwellung">
+<datalist id="sdl"></datalist>
+<div class="sl"><input type="range" id="sv" min="0" max="10" step="1" value="0" aria-label="Stärke von 0 bis 10"><b id="svl">0 / 10</b></div>
+<div class="ends"><span>0 gar nicht</span><span>10 am stärksten</span></div>
+<button class="primary" id="addS">Symptom hinzufügen</button>
+<p class="hint" id="sh"></p>
+<div id="slist"></div></div>
+</section>
+
+<section id="kalender" hidden>
+<div class="card">
+<div class="nav"><button id="prev" aria-label="Voriger Monat">‹</button><b id="mlabel"></b><button id="next" aria-label="Nächster Monat">›</button></div>
+<div class="grid" id="grid"></div></div>
+<div class="card" id="detail" hidden></div>
+</section>
+
+<section id="verlauf" hidden>
+<div class="rng" id="rng"><button data-n="7" aria-pressed="false">7 Tage</button><button data-n="30" aria-pressed="true">30 Tage</button><button data-n="0" aria-pressed="false">Alles</button></div>
+<div id="charts"></div>
+</section>
+<section id="anleitung" class="doc" hidden>
+<div class="card"><h2 style="font-size:26px;letter-spacing:-.02em">Belastung im Alltag verstehen</h2>
+<p class="lead">Ihre persönliche Hilfe zur Belastungsübersicht</p>
+<p>Mit dem Belastungstagebuch lernen Sie, welche Aktivitäten Ihnen guttun und wann Ihr Körper mehr Erholung braucht.</p></div>
+<div class="card"><h2>Das Brückenmodell</h2><svg class="br" viewBox="0 0 520 220" role="img" aria-label="Brückenmodell: Lastwagen auf einer Brücke">
+<rect x="20" y="166" width="480" height="6" rx="3" fill="#d5dde3"/>
+<rect x="30" y="105" width="460" height="14" rx="7" fill="#3d5361"/>
+<g fill="#5b7686"><rect x="80" y="119" width="64" height="40"/><rect x="228" y="119" width="64" height="40"/><rect x="376" y="119" width="64" height="40"/></g>
+<g fill="#3d5361"><rect x="70" y="159" width="84" height="6" rx="2"/><rect x="218" y="159" width="84" height="6" rx="2"/><rect x="366" y="159" width="84" height="6" rx="2"/></g>
+<rect x="190" y="30" width="120" height="50" rx="3" fill="#b87a35"/><path d="M312 48h28l16 14v18h-44z" fill="#d9a35c"/><path d="M326 53h12l9 8h-21z" fill="#e8f0f5"/>
+<rect x="186" y="80" width="172" height="6" rx="2" fill="#6b4a22"/>
+<g fill="#2f4452"><circle cx="214" cy="94" r="11"/><circle cx="262" cy="94" r="11"/><circle cx="330" cy="94" r="11"/></g><g fill="#e8f0f5"><circle cx="214" cy="94" r="4"/><circle cx="262" cy="94" r="4"/><circle cx="330" cy="94" r="4"/></g>
+<path d="M376 48l-16 8" stroke="#b87a35" stroke-width="2" fill="none"/><text x="384" y="46" class="bl" style="fill:#b87a35">Belastung</text><text x="384" y="62">LKW</text>
+<path d="M152 186l-24-24" stroke="#3d5361" stroke-width="2" fill="none"/><text x="158" y="190" class="bl">Belastbarkeit des Körpers</text><text x="158" y="206">Brücke</text>
+</svg>
+<p><b>Die Brücke</b> steht für die Belastbarkeit Ihres Körpers: Wie viel Bewegung und Anstrengung er zurzeit verträgt. <b>Der Lastwagen</b> steht für die Belastung, die auf Ihren Körper einwirkt.</p>
+<p>Je stabiler die Brücke, desto mehr Last kann sie tragen. Nach einer Verletzung kann die Belastbarkeit vorübergehend geringer sein. Durch passende Bewegung, Erholung und schrittweises Training kann sie wieder wachsen. Auch mehrere kleine Belastungen können sich über den Tag summieren. Schlaf und Erholung beeinflussen, wie belastbar Sie sich fühlen.</p></div>
+<div class="card"><h2>Was zählt als Alltagsaktivität</h2>
+<p>Alles, was Ihren Körper beansprucht: Stiegensteigen, Spazierengehen, zur Arbeit gehen, langes Sitzen oder Stehen, Einkaufen, Putzen, Gartenarbeit und Sport. Auch längere Ruhephasen können Sie eintragen.</p></div>
+<div class="card"><h2>So verwenden Sie das Tagebuch</h2>
+<p><b>1. Eintragen:</b> Notieren Sie die Aktivität, Uhrzeit und Dauer.</p>
+<p><b>2. Ankreuzen:</b> Vergleichen Sie Ihre Beschwerden nach der Aktivität mit denen davor.</p>
+<p><b>3. Tagesbilanz:</b> Vergleichen Sie abends, wie es Ihnen im Verhältnis zum Morgen geht.</p>
+<div class="leg"><div class="lg"><b>GRÜN Besser</b>Weniger Beschwerden</div><div class="ly"><b>GELB Gleich</b>Unveränderte Beschwerden</div><div class="lr"><b>ROT Schlechter</b>Mehr Beschwerden</div></div></div>
+<div class="card"><h2>Was bedeutet meine Tagesbilanz</h2>
+<p><b>Viele grüne oder gelbe Aktivitäten, aber eine rote Tagesbilanz:</b> Die Gesamtbelastung könnte zu hoch gewesen sein, obwohl die einzelnen Tätigkeiten gut vertragen wurden. Verteilen Sie die Aktivitäten über den Tag, planen Sie Pausen ein oder verkürzen Sie einzelne Aufgaben.</p>
+<p><b>Eine einzelne rote Aktivität:</b> Beobachten Sie, ob Sie die Tätigkeit kürzer, leichter oder mit Pausen ausführen können.</p>
+<p><b>Tagesbilanz grün oder gelb:</b> Ihre Beschwerden haben insgesamt nicht zugenommen. Bleiben Sie im vereinbarten Belastungsrahmen und steigern Sie nur schrittweise, wenn Sie die Belastung wiederholt gut vertragen.</p>
+<p class="lead" style="font-size:14px;margin:0"><b>Wichtig:</b> Notieren Sie auch Beschwerden, die erst später oder am nächsten Morgen auftreten. Die Ampel ersetzt keine medizinische Freigabe. Bei neuen, starken oder anhaltend zunehmenden Beschwerden wenden Sie sich an Ihr Behandlungsteam.</p></div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let db={users:{}},user='',cur='',face='',month=new Date(),sel='',range=30,sface='';
+try{db=JSON.parse(localStorage.getItem('pt2')||'{"users":{}}')}catch(e){}
+const persist=()=>{try{localStorage.setItem('pt2',JSON.stringify(db))}catch(e){}};
+const days=()=>db.users[user].days;
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=k=>parse(k).toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
+const todayK=key(new Date());
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FL={g:'Besser: weniger Beschwerden',y:'Gleich: unveränderte Beschwerden',r:'Schlechter: mehr Beschwerden'};
+async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return btoa(unescape(encodeURIComponent(s)))}}
+
+/* Login */
+$('#login').onclick=async()=>{
+ const n=$('#un').value.trim(),p=$('#pw').value;
+ if(!n||!p){$('#lhint').textContent='Bitte Name und Passwort eingeben.';return}
+ const h=await hash(p),u=db.users[n.toLowerCase()];
+ if(u&&u.h!==h){$('#lhint').textContent='Das Passwort stimmt nicht.';return}
+ if(!u){db.users[n.toLowerCase()]={name:n,h,days:{}};persist()}
+ start(n.toLowerCase());try{localStorage.setItem('pt2s',user)}catch(e){}
+};
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#login').click()};
+$('#logout').onclick=()=>{try{localStorage.removeItem('pt2s')}catch(e){}$('#app').hidden=true;chips();$('#cover').hidden=false;$('#pw').value='';$('#lhint').textContent='Du bist ausgeloggt.'};
+function start(u){
+ user=u;cur=todayK;month=new Date();month.setDate(1);sel='';
+ $('#cover').hidden=true;$('#app').hidden=false;
+ $('#hello').textContent='Hallo '+db.users[u].name;tab('eintrag');
+}
+
+/* Tabs */
+function tab(t){
+ $$('.seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+ ['eintrag','kalender','verlauf','anleitung'].forEach(s=>$('#'+s).hidden=s!==t);
+ if(t==='kalender')cal();if(t==='verlauf')charts();if(t==='eintrag')entry();
+}
+$$('.seg button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+/* Eintrag */
+const day=()=>days()[cur]||(days()[cur]={acts:[],syms:[]});
+function entry(){
+ $('#dlabel').textContent=(cur===todayK?'Heute, ':'')+fmt(cur);
+ const d=days()[cur]||{acts:[],syms:[]};
+ $('#alist').innerHTML=d.acts.map((a,i)=>'<div class="item"><span class="dot '+a.f+'" title="'+FL[a.f]+'"></span><span class="n">'+esc(a.n)+'</span><button class="x" data-a="'+i+'" aria-label="Entfernen">×</button></div>').join('');
+ $('#slist').innerHTML=d.syms.map((s,i)=>'<div class="item"><span class="n">'+esc(s.n)+'</span><span class="val">'+s.v+' / 10</span><button class="x" data-s="'+i+'" aria-label="Entfernen">×</button></div>').join('');
+ const names=new Set();Object.values(days()).forEach(x=>x.syms.forEach(s=>names.add(s.n)));
+ $('#sdl').innerHTML=[...names].map(n=>'<option value="'+esc(n)+'">').join('');
+ $$('[data-a]').forEach(b=>b.onclick=()=>{day().acts.splice(+b.dataset.a,1);clean();entry()});
+ $$('[data-s]').forEach(b=>b.onclick=()=>{day().syms.splice(+b.dataset.s,1);clean();entry()});
+}
+function clean(){const d=days()[cur];if(d&&!d.acts.length&&!d.syms.length)delete days()[cur];persist()}
+$$('.face').forEach(f=>f.onclick=()=>{face=f.dataset.v;$$('.face').forEach(x=>x.setAttribute('aria-pressed',x===f))});
+$('#addA').onclick=()=>{
+ const n=$('#an').value.trim();
+ if(!n){$('#ah').textContent='Bitte schreibe die Aktivität auf.';return}
+ if(!face){$('#ah').textContent='Bitte wähle einen Smiley.';return}
+ day().acts.push({n,f:face});persist();
+ $('#an').value='';face='';$$('.face').forEach(x=>x.setAttribute('aria-pressed','false'));
+ $('#ah').textContent='Gespeichert ✓';entry();
+};
+$('#sv').oninput=e=>$('#svl').textContent=e.target.value+' / 10';
+$('#addS').onclick=()=>{
+ const n=$('#sn').value.trim();
+ if(!n){$('#sh').textContent='Bitte schreibe das Symptom auf.';return}
+ const d=day(),ex=d.syms.find(s=>s.n.toLowerCase()===n.toLowerCase());
+ if(ex)ex.v=+$('#sv').value;else d.syms.push({n,v:+$('#sv').value});
+ persist();$('#sn').value='';$('#sv').value=0;$('#svl').textContent='0 / 10';
+ $('#sh').textContent='Gespeichert ✓';entry();
+};
+
+/* Kalender */
+function cal(){
+ const y=month.getFullYear(),m=month.getMonth();
+ $('#mlabel').textContent=month.toLocaleDateString('de-AT',{month:'long',year:'numeric'});
+ let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>'<div class="wd">'+d+'</div>').join('');
+ h+='<div></div>'.repeat((new Date(y,m,1).getDay()+6)%7);
+ for(let d=1,n=new Date(y,m+1,0).getDate();d<=n;d++){
+  const k=y+'-'+pad(m+1)+'-'+pad(d);
+  h+='<button class="day'+(k===todayK?' today':'')+(k===sel?' sel':'')+'" data-k="'+k+'"'+(k>todayK?' disabled':'')+'>'+d+'<span class="ck">'+(days()[k]?'✓':'')+'</span></button>';
+ }
+ $('#grid').innerHTML=h;
+ $$('.day').forEach(b=>b.onclick=()=>{sel=b.dataset.k;cal()});
+ detail();
+}
+function detail(){
+ const box=$('#detail');if(!sel){box.hidden=true;return}
+ box.hidden=false;const e=days()[sel];
+ let h='<h2>'+fmt(sel)+'</h2>';
+ if(!e)h+='<p class="sub">Noch nicht ausgefüllt.</p>';
+ else{
+  h+='<h3>Aktivitäten</h3>'+(e.acts.length?e.acts.map(a=>'<div class="item"><span class="dot '+a.f+'"></span><span class="n">'+esc(a.n)+'<br><span class="sub" style="font-size:13px;margin:0">'+FL[a.f]+'</span></span></div>').join(''):'<p class="sub">Keine</p>');
+  h+='<h3>Symptome</h3>'+(e.syms.length?e.syms.map(s=>'<div class="item"><span class="n">'+esc(s.n)+'</span><span class="val">'+s.v+' / 10</span></div>').join(''):'<p class="sub">Keine</p>');
+ }
+ box.innerHTML=h+'<button class="ghost" id="go">'+(e?'Bearbeiten':'Jetzt ausfüllen')+'</button>';
+ $('#go').onclick=()=>{cur=sel;tab('eintrag')};
+}
+$('#prev').onclick=()=>{month.setMonth(month.getMonth()-1);cal()};
+$('#next').onclick=()=>{month.setMonth(month.getMonth()+1);cal()};
+
+/* Verlauf: ein Diagramm pro Symptom */
+$$('#rng button').forEach(b=>b.onclick=()=>{range=+b.dataset.n;$$('#rng button').forEach(x=>x.setAttribute('aria-pressed',x===b));charts()});
+const COL=['#0071e3','#ff9500','#af52de','#34c759','#ff2d55','#5ac8fa'];
+function charts(){
+ let lim='';if(range){const d=new Date();d.setDate(d.getDate()-range+1);lim=key(d)}
+ const by={};
+ Object.keys(days()).sort().forEach(k=>{if(k<lim)return;days()[k].syms.forEach(s=>{const id=s.n.toLowerCase();(by[id]=by[id]||{n:s.n,p:[]}).p.push([k,s.v])})});
+ const ids=Object.keys(by),c=$('#charts');
+ if(!ids.length){c.innerHTML='<div class="card"><p class="empty">Noch keine Symptome in diesem Zeitraum. Trage sie unter „Heute“ ein.</p></div>';return}
+ c.innerHTML=ids.map((id,i)=>'<div class="card"><h2>'+esc(by[id].n)+'</h2>'+svg(by[id].p,COL[i%COL.length],lim)+'</div>').join('');
+}
+function svg(p,col,lim){
+ const W=520,H=220,L=28,R=12,T=10,B=26;
+ const a=range?lim:p[0][0],b=range?todayK:p[p.length-1][0],t0=parse(a).getTime(),t1=parse(b).getTime();
+ const X=k=>L+(t1===t0?(W-L-R)/2:(parse(k).getTime()-t0)/(t1-t0)*(W-L-R)),Y=v=>T+(10-v)/10*(H-T-B);
+ let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img">';
+ for(let v=0;v<=10;v+=2)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>';
+ const pt=p.map(q=>[X(q[0]),Y(q[1])]);
+ if(pt.length>1)s+='<polyline fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="'+pt.map(q=>q.join(',')).join(' ')+'"/>';
+ p.forEach((q,i)=>s+='<circle cx="'+pt[i][0]+'" cy="'+pt[i][1]+'" r="5" fill="'+col+'" stroke="var(--card)" stroke-width="2"><title>'+fmt(q[0])+': '+q[1]+' / 10</title></circle>');
+ const f=k=>parse(k).toLocaleDateString('de-AT',{day:'numeric',month:'numeric'});
+ return s+'<text x="'+L+'" y="'+(H-6)+'">'+f(a)+'</text><text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+f(b)+'</text></svg>';
+}
+$('#qrb').onclick=()=>{const b=$('#qrbox');b.hidden=!b.hidden;$('#qrb').textContent=b.hidden?'QR-Code zum Öffnen anzeigen':'QR-Code ausblenden'};
+function chips(){
+ $('#chips').innerHTML=Object.values(db.users).map(u=>'<button data-u="'+esc(u.name)+'">'+esc(u.name)+'</button>').join('');
+ $$('#chips button').forEach(b=>b.onclick=()=>{$('#un').value=b.dataset.u;$('#pw').focus()});
+}
+function demo(){
+ const P=[['30 Min. Spazieren','g'],['Theraband-Übungen','y'],['Radfahren','g'],['Treppensteigen','y'],['Joggen 5 km','r'],['Krafttraining Beine','y'],['Dehnen und Mobilisation','g']];
+ const R=i=>{const x=Math.sin(i*12.9898+1)*43758.5453;return x-Math.floor(x)},cl=v=>Math.max(0,Math.min(10,Math.round(v))),o={};
+ for(let i=29;i>=0;i--){
+  if([4,11,17,23].includes(i))continue;
+  const d=new Date();d.setDate(d.getDate()-i);const p=(29-i)/29,acts=[];
+  for(let j=0,n=1+Math.floor(R(i)*3);j<n;j++){const a=P[Math.floor(R(i*5+j)*P.length)];if(!acts.some(x=>x.n===a[0])){const q=R(i*7+j)+p*.35;acts.push({n:a[0],f:q<.45?'r':q<.85?'y':'g'})}}
+  const syms=[{n:'Schwellung',v:cl(7-4.5*p+(R(i*3)-.5)*2.4)},{n:'Knieschmerz',v:cl(6-3.2*p+(R(i*11)-.5)*2.4)}];
+  if(R(i*13)>.3)syms.push({n:'Morgensteifigkeit',v:cl(5-3*p+(R(i*17)-.5)*2)});
+  o[key(d)]={acts,syms};
+ }
+ return o;
+}
+(function(){
+ let s='<defs><radialGradient id="gl"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="110" cy="170" r="150" fill="url(#gl)"/><polyline points="0,300 30,280 55,292 85,250 115,262 150,215 200,185" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"/><circle cx="200" cy="185" r="5" fill="#fff"/>';
+ for(let i=0;i<14;i++){const t=i/13,x=110+24*Math.sin(t*Math.PI*1.7),y=24+t*292,w=34+16*Math.sin(t*Math.PI),dx=24*1.7*Math.PI*Math.cos(t*Math.PI*1.7)/13,a=Math.atan2(-dx,292/13)*180/Math.PI;
+  s+='<rect x="'+(-w/2)+'" y="-8" width="'+w+'" height="16" rx="8" fill="#fff" fill-opacity="'+(.55+.4*Math.sin(t*Math.PI)).toFixed(2)+'" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+a.toFixed(1)+')"/>'}
+ $('#spine').innerHTML=s;
+})();
+(async()=>{
+ if(!db.users.anna){db.users.anna={name:'Anna',h:await hash('Physio2026'),days:demo()};persist()}
+ chips();
+ try{const u=localStorage.getItem('pt2s');if(u&&db.users[u])start(u)}catch(e){}
+})();
+</script>
+</body>
+</html>
